@@ -8,6 +8,8 @@ const clientDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   plugins: [react()],
   root: clientDir,
+  // Relative asset URLs so the GitHub Pages demo works at /scholarscout/.
+  base: "./",
   build: {
     outDir: path.join(clientDir, "dist"),
     emptyOutDir: true,
