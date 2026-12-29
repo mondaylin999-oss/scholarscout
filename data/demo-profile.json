@@ -1,0 +1,10 @@
+{
+  "name": "Demo Student",
+  "degree": "Bachelor",
+  "year": 3,
+  "field": "Computer Science",
+  "country": "Myanmar",
+  "gpa": 3.45,
+  "skills": ["programming", "javascript", "python", "prototyping", "english", "teaching"],
+  "interests": ["technology", "education", "hackathons", "internships", "research", "community"]
+}
