@@ -193,23 +193,53 @@ export default function App() {
     return rows.filter((r) => r.type === filter);
   }, [run, filter]);
 
+  const eligibleCount = run?.results.filter((item) => item.eligible).length ?? 0;
+
   return (
     <div className="shell">
-      <header className="hero">
-        <div>
-          <p className="eyebrow">HackWithUs India 2026 · Agentic AI</p>
-          <h1>ScholarScout</h1>
-          <p className="lede">
-            Build a student profile, then watch research, eligibility, ranking, and planning agents work through a bundled dataset of {count} sample opportunities.
-          </p>
+      <div className="topbar">
+        <div className="brand">
+          <div className="mark" aria-hidden="true">S</div>
+          <div className="brand-copy">
+            <strong>ScholarScout</strong>
+            <span>HackWithUs India 2026 · Agentic AI</span>
+          </div>
         </div>
-        <div className="hero-side">
+        <div className="topbar-side">
           <span className="pill">{provider === "rule-based" ? "Offline template explanations" : `LLM: ${provider}`}</span>
           <nav>
             <button className={view === "scout" ? "active" : ""} onClick={() => setView("scout")}>Scout</button>
             <button className={view === "tracker" ? "active" : ""} onClick={() => { setView("tracker"); refreshSide(); }}>Tracker</button>
           </nav>
         </div>
+      </div>
+
+      <header className="hero">
+        <div className="hero-copy">
+          <p className="eyebrow">HackWithUs India 2026 · Agentic AI</p>
+          <h1>ScholarScout</h1>
+          <p className="lede">
+            Build a student profile, then watch research, eligibility, ranking, and planning agents work through a bundled dataset of {count} sample opportunities.
+          </p>
+        </div>
+        <aside className="hero-panel">
+          <div>
+            <h2>Scout snapshot</h2>
+            <p className="hint hero-note">
+              Ranked matches, document checklists, and deadline reminders stay in this browser demo.
+            </p>
+          </div>
+          <div className="stat-row">
+            <div className="stat">
+              <b>{count || "—"}</b>
+              <span>Sample listings</span>
+            </div>
+            <div className="stat">
+              <b>{run ? eligibleCount : "—"}</b>
+              <span>Eligible now</span>
+            </div>
+          </div>
+        </aside>
       </header>
 
       <p className="notice">Demo dataset only. These sample listings are for the offline prototype, not a live scholarship feed.</p>
@@ -217,25 +247,27 @@ export default function App() {
 
       {view === "scout" && (
         <div className="layout">
-          <form className="card" onSubmit={saveProfile}>
+          <form className="card profile-card" onSubmit={saveProfile}>
             <div className="card-head">
               <h2>Student profile</h2>
               <button type="button" className="ghost" onClick={loadDemo}>Load demo profile</button>
             </div>
-            <label>Name<input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /></label>
-            <label>Degree
-              <select value={profile.degree} onChange={(e) => setProfile({ ...profile, degree: e.target.value })}>
-                <option>Bachelor</option>
-                <option>Master</option>
-                <option>Diploma</option>
-              </select>
-            </label>
-            <label>Year<input type="number" min={1} max={6} value={profile.year} onChange={(e) => setProfile({ ...profile, year: Number(e.target.value) })} /></label>
-            <label>Field<input value={profile.field} onChange={(e) => setProfile({ ...profile, field: e.target.value })} placeholder="Computer Science" /></label>
-            <label>Country<input value={profile.country} onChange={(e) => setProfile({ ...profile, country: e.target.value })} placeholder="Myanmar" /></label>
-            <label>GPA<input type="number" step="0.01" min={0} max={4} value={profile.gpa} onChange={(e) => setProfile({ ...profile, gpa: Number(e.target.value) })} /></label>
-            <label>Skills<input value={skillsText} onChange={(e) => setSkillsText(e.target.value)} placeholder="programming, python, teaching" /></label>
-            <label>Interests<input value={interestsText} onChange={(e) => setInterestsText(e.target.value)} placeholder="technology, education, hackathons" /></label>
+            <div className="field-grid">
+              <label className="span-2">Name<input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /></label>
+              <label>Degree
+                <select value={profile.degree} onChange={(e) => setProfile({ ...profile, degree: e.target.value })}>
+                  <option>Bachelor</option>
+                  <option>Master</option>
+                  <option>Diploma</option>
+                </select>
+              </label>
+              <label>Year<input type="number" min={1} max={6} value={profile.year} onChange={(e) => setProfile({ ...profile, year: Number(e.target.value) })} /></label>
+              <label>Field<input value={profile.field} onChange={(e) => setProfile({ ...profile, field: e.target.value })} placeholder="Computer Science" /></label>
+              <label>Country<input value={profile.country} onChange={(e) => setProfile({ ...profile, country: e.target.value })} placeholder="Myanmar" /></label>
+              <label className="span-2">GPA<input type="number" step="0.01" min={0} max={4} value={profile.gpa} onChange={(e) => setProfile({ ...profile, gpa: Number(e.target.value) })} /></label>
+              <label className="span-2">Skills<input value={skillsText} onChange={(e) => setSkillsText(e.target.value)} placeholder="programming, python, teaching" /></label>
+              <label className="span-2">Interests<input value={interestsText} onChange={(e) => setInterestsText(e.target.value)} placeholder="technology, education, hackathons" /></label>
+            </div>
             <div className="row">
               <button className="ghost" type="submit" disabled={busy}>Save profile</button>
               <button className="primary" type="button" onClick={runScout} disabled={busy}>
@@ -250,7 +282,10 @@ export default function App() {
                 <h2>Agent trace</h2>
                 <ol className="trace">
                   {run.trace.map((step, i) => (
-                    <li key={i}><b>{step.title}.</b> {step.detail}</li>
+                    <li key={i}>
+                      <span className="step-num">{i + 1}</span>
+                      <div><b>{step.title}.</b> {step.detail}</div>
+                    </li>
                   ))}
                 </ol>
               </div>
@@ -259,7 +294,7 @@ export default function App() {
             <div className="card">
               <div className="card-head">
                 <h2>Ranked opportunities</h2>
-                <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+                <select className="filter-select" value={filter} onChange={(e) => setFilter(e.target.value)}>
                   <option value="all">All types</option>
                   <option value="eligible">Eligible only</option>
                   <option value="scholarship">Scholarships</option>
@@ -270,19 +305,20 @@ export default function App() {
                   <option value="competition">Competitions</option>
                 </select>
               </div>
-              {!run && <p className="hint">Save a profile and run the agents. A seeded demo run is loaded on first start.</p>}
+              {!run && <p className="hint empty-state">Save a profile and run the agents. A seeded demo run is loaded on first start.</p>}
               <div className="cards">
                 {visible.map((item) => (
                   <article key={item.id} className={`opp ${item.eligible ? "ok" : "gap"}`}>
                     <header>
-                      <span>{item.type}</span>
-                      <b>{item.score ?? "—"}</b>
+                      <span className="type-chip">{item.type}</span>
+                      <span className="score-chip">{item.score ?? "—"}</span>
                     </header>
                     <h3>{item.title}</h3>
+                    {item.status && <span className="status-chip">{item.status}</span>}
                     <p>{item.summary}</p>
-                    <p className="why"><b>Why you match:</b> {item.why}</p>
-                    <p className="missing"><b>What's missing:</b> {item.missing}</p>
-                    <p className="hint">Deadline {item.deadline} · {item.award}</p>
+                    <p className="match-box"><b>Why you match:</b> {item.why}</p>
+                    <p className="gap-box"><b>What's missing:</b> {item.missing}</p>
+                    <p className="meta-line">Deadline {item.deadline} · {item.award}</p>
                     <div className="row">
                       <button className="ghost" onClick={() => openOpp(item.id)}>Timeline</button>
                       <button className="ghost" onClick={() => setStatus(item.id, "saved")}>
@@ -298,10 +334,13 @@ export default function App() {
             </div>
 
             {selected && (
-              <div className="card" id="opportunity-detail">
+              <div className="card detail-card" id="opportunity-detail">
                 <h2>{selected.title}</h2>
                 <p>{selected.summary}</p>
-                <p><b>Documents:</b> {(selected.documents || []).join(", ")}</p>
+                <p><b>Documents:</b></p>
+                <div className="docs">
+                  {(selected.documents || []).map((doc) => <span key={doc}>{doc}</span>)}
+                </div>
                 {selected.plan ? (
                   <ol>
                     {selected.plan.steps.map((step) => <li key={step}>{step}</li>)}
@@ -319,8 +358,10 @@ export default function App() {
                 <div className="timeline">
                   {run.timeline.map((item) => (
                     <button key={item.opportunityId} onClick={() => openOpp(item.opportunityId)}>
-                      <strong>{item.title}</strong>
-                      <span>Start {item.startBy} · due {item.deadline} · {item.daysUntil} days</span>
+                      <div>
+                        <strong>{item.title}</strong>
+                        <span>Start {item.startBy} · due {item.deadline} · {item.daysUntil} days</span>
+                      </div>
                     </button>
                   ))}
                 </div>
@@ -331,10 +372,10 @@ export default function App() {
       )}
 
       {view === "tracker" && (
-        <div className="layout">
+        <div className="layout tracker-layout">
           <section className="card">
             <h2>Saved and applied</h2>
-            {tracker.length === 0 && <p className="hint">Nothing tracked yet.</p>}
+            {tracker.length === 0 && <p className="hint empty-state">Nothing tracked yet.</p>}
             <div className="timeline">
               {tracker.map((item) => (
                 <div key={item.id} className="track-row">
